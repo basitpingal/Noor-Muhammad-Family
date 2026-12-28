@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noor Muhammad Family Tree</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --bg-panel: #ffffff;
+      --primary: #1f3a32;
+      --primary-hover: #172c26;
+      --primary-soft: #e8efe9;
+      --accent: #b08948;
+      --accent-soft: #f5efe3;
+      --accent-dark: #8b6b32;
+      --border: #ddd6c9;
+      --line: #7e8d84;
+      --text: #1f2937;
+      --muted: #5b6560;
+      --danger: #9f2d2d;
+      --danger-soft: #fdeeee;
+      --ok: #1f6b47;
+      --ok-soft: #e6f5ed;
+      --shadow: 0 2px 10px rgba(31, 58, 50, 0.08);
+      --shadow-lg: 0 12px 32px rgba(31, 58, 50, 0.16);
+      --m1: #b08948;
+      --m2: #2f6f68;
+      --m3: #7c4d68;
+      --m4: #476285;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", serif; }
+    button, input, select, textarea { font-family: inherit; font-size: 14px; }
+
+    .app-header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .stat-pill {
+      background: var(--accent-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-weight: 600;
+    }
+    .sync-pill {
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+    .sync-pill.live { background: var(--ok-soft); border-color: #9ed4b8; color: var(--ok); }
+    .sync-pill.warn { background: #fff7e6; border-color: #e9c983; color: #8c5c00; }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-accent { background: var(--accent-soft); border-color: var(--accent); color: var(--primary); }
+    .btn-accent:hover { background: #ede3cf; }
+    .btn-danger { background: var(--danger-soft); border-color: #e5b7b7; color: var(--danger); }
+    .btn-danger:hover { background: #f9dbdb; }
+    .btn-icon { padding: 6px 10px; min-width: 34px; }
+    .btn.toggled-off { opacity: 0.6; }
+
+    .controls-bar {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab:hover { border-color: var(--accent); color: var(--primary); }
+    .tab.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+
+    .right-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .search-wrap { position: relative; display: flex; align-items: center; }
+    .search-input {
+      padding: 7px 30px 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-panel);
+      color: var(--text);
+      width: 205px;
+      max-width: 100%;
+      font-size: 13px;
+    }
+    .search-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 5px;
+      display: none;
+    }
+    .search-clear.visible { display: inline-block; }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-panel);
+    }
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .view-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    .collab-note {
+      max-width: 1480px;
+      margin: 0 auto 8px auto;
+      padding: 0 20px;
+    }
+    .collab-note-inner {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .marriage-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .marriage-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+    }
+    .chip-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .main-area { max-width: 1480px; margin: 0 auto; padding: 0 20px 28px 20px; }
+
+    .tree-viewport {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: auto;
+      min-height: 520px;
+      max-height: 76vh;
+      position: relative;
+      padding: 18px;
+    }
+    .tree-stage { transform-origin: top left; display: inline-block; }
+    .tree-svg-container { display: flex; justify-content: center; min-width: max-content; padding-bottom: 16px; }
+
+    .node-card { cursor: pointer; }
+    .node-card rect.card-bg { transition: stroke-width 0.15s ease; }
+    .node-card:hover rect.card-bg { stroke-width: 2.8 !important; }
+    .node-card.highlighted rect.card-bg { stroke: #c44d1f !important; stroke-width: 3.5 !important; }
+    .add-chip { cursor: pointer; opacity: 0.72; transition: opacity 0.15s ease; }
+    .add-chip:hover { opacity: 1; }
+
+    .zoom-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .swatch-direct { background: var(--primary-soft); border: 1.5px solid var(--primary); }
+    .swatch-spouse { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+    .swatch-placeholder { background: var(--bg); border: 1.5px dashed #a5afa8; }
+
+    .directory-view {
+      display: none;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .directory-view.active { display: block; }
+    .tree-view-wrap.hidden { display: none; }
+
+    .dir-gen { margin-bottom: 22px; }
+    .dir-gen h3 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      color: var(--primary);
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 4px;
+    }
+    .dir-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+    }
+    .dir-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .dir-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .dir-card.spouse-card { background: var(--accent-soft); }
+    .dir-card.direct-card { background: var(--primary-soft); border-color: #c2d2c6; }
+    .dir-card.placeholder-card { border-style: dashed; background: #fcfaf6; }
+    .dir-card.highlighted { border: 2px solid #c44d1f; }
+    .dir-role {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-dark);
+    }
+    .dir-name { font-family: Georgia, serif; font-size: 16px; font-weight: 700; color: var(--primary); margin: 2px 0; }
+    .dir-meta { font-size: 12px; color: var(--muted); }
+    .dir-link-pill {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 34, 29, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .modal-header h2 { margin: 0; font-size: 20px; color: var(--primary); }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .modal-close:hover { color: var(--primary); }
+
+    .linked-spouse-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .linked-spouse-banner.open { display: flex; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .field input:focus, .field textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .modal-section { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .modal-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 8px 0;
+    }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+    .quick-add-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      display: none;
+    }
+    .quick-add-box.open { display: block; }
+
+    .confirm-strip {
+      background: var(--danger-soft);
+      border: 1px solid #e5b7b7;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      display: none;
+    }
+    .confirm-strip.open { display: block; }
+    .confirm-strip p { margin: 0 0 8px 0; font-size: 13px; color: var(--danger); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--primary);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #importFileInput { display: none; }
+
+    @media print {
+      @page { size: landscape; margin: 8mm; }
+      body { background: #faf7f2; }
+      .app-header, .controls-bar, .collab-note, .zoom-bar, .modal-backdrop, .toast, .add-chip { display: none !important; }
+      .main-area { padding: 0; max-width: none; }
+      .tree-viewport { border: none; box-shadow: none; max-height: none; overflow: visible; padding: 0; }
+      .tree-stage { transform: none !important; }
+      .tree-svg-container svg { width: 100% !important; height: auto !important; }
+    }
+
+    @media (max-width: 640px) {
+      .app-header { padding: 12px 14px; }
+      .controls-bar, .collab-note, .main-area { padding-left: 14px; padding-right: 14px; }
+      .field-row { grid-template-columns: 1fr; }
+      .search-input { width: 100%; }
+      .right-controls { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="eyebrow">Paternal Lineage &middot; Collaborative Family Tree</span>
+        <h1>Noor Muhammad Family Tree</h1>
+        <div class="stats-row" id="statsRow"></div>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="btn btn-accent" id="btnExport">Export JSON</button>
+        <button type="button" class="btn" id="btnImport">Import JSON</button>
+        <button type="button" class="btn" id="btnPrint">Print / PDF</button>
+        <button type="button" class="btn" id="btnReset">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls-bar" aria-label="Filter and view controls">
+    <div class="tabs" id="branchTabs"></div>
+
+    <div class="right-controls">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search family member..." aria-label="Search family member">
+        <button type="button" id="searchClear" class="search-clear" title="Clear search" aria-label="Clear search">&times;</button>
+      </div>
+      <div class="view-toggle" role="tablist" aria-label="View mode">
+        <button type="button" class="view-btn active" id="btnViewTree" role="tab" aria-selected="true">Tree Diagram</button>
+        <button type="button" class="view-btn" id="btnViewDir" role="tab" aria-selected="false">Directory</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="collab-note">
+    <div class="collab-note-inner">
+      <span><strong>Cross-branch marriages:</strong> Click any card to edit details, fill in placeholders like <em>[Child 1]</em>, or add spouses/kids.</span>
+      <div class="marriage-chips" id="marriageChips"></div>
+    </div>
+  </div>
+
+  <main class="main-area">
+    <div class="tree-view-wrap" id="treeViewWrap">
+      <div class="tree-viewport" id="treeViewport">
+        <div class="tree-stage" id="treeStage">
+          <div class="tree-svg-container" id="treeSvgContainer"></div>
+        </div>
+      </div>
+
+      <div class="zoom-bar">
+        <div class="legend">
+          <span class="legend-item"><span class="swatch swatch-direct"></span>Direct lineage</span>
+          <span class="legend-item"><span class="swatch swatch-spouse"></span>Spouse</span>
+          <span class="legend-item"><span class="swatch swatch-placeholder"></span>Placeholder</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="btn" id="btnToggleLinks">Marriage Lines: On</button>
+          <button type="button" class="btn btn-icon" id="btnZoomOut" title="Zoom out">&minus;</button>
+          <span id="zoomLabel" style="min-width:44px;text-align:center;font-weight:600;">100%</span>
+          <button type="button" class="btn btn-icon" id="btnZoomIn" title="Zoom in">+</button>
+          <button type="button" class="btn" id="btnZoomReset">Fit</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="directory-view" id="directoryView"></div>
+  </main>
+
+  <input type="file" id="importFileInput" accept=".json,application/json">
+
+  <!-- Edit / Add Person Modal -->
+  <div class="modal-backdrop" id="personModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow" id="modalEyebrow">Family Member</span>
+          <h2 id="modalTitle">Edit Details</h2>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="linked-spouse-banner" id="linkedSpouseBanner">
+        <span id="linkedSpouseText"></span>
+        <button type="button" class="btn" id="btnJumpLinkedSpouse" style="padding:4px 10px;font-size:12px;">View</button>
+      </div>
+
+      <form id="editPersonForm">
+        <div class="field">
+          <label for="inputName">Full Name</label>
+          <input type="text" id="inputName" required placeholder="e.g., Muhammad Ismail">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="inputRole">Label / Order</label>
+            <input type="text" id="inputRole" placeholder="e.g., 1st Son, Wife, Child">
+          </div>
+          <div class="field">
+            <label for="inputYears">Birth &ndash; Death Year (optional)</label>
+            <input type="text" id="inputYears" placeholder="e.g., 1958 or 1930–2005">
+          </div>
+        </div>
+        <div class="field">
+          <label for="inputLocation">Location (optional)</label>
+          <input type="text" id="inputLocation" placeholder="e.g., Mississauga, ON">
+        </div>
+        <div class="field">
+          <label for="inputNotes">Notes (optional)</label>
+          <textarea id="inputNotes" rows="2" placeholder="Memories, full name, or extra details..."></textarea>
+        </div>
+
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button type="button" class="btn btn-danger" id="btnAskDelete">Delete</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+
+      <div class="confirm-strip" id="deleteConfirmStrip">
+        <p id="deleteConfirmText">Remove this person from the tree?</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn" id="btnCancelDelete">Cancel</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmDelete">Yes, Delete</button>
+        </div>
+      </div>
+
+      <div class="modal-section" id="familyActionsSection">
+        <p class="modal-section-title">Add Family Connections</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn btn-accent" id="btnToggleAddSpouse">+ Add Spouse</button>
+          <button type="button" class="btn btn-primary" id="btnToggleAddChild">+ Add Child</button>
+        </div>
+
+        <div class="quick-add-box" id="addSpouseBox">
+          <div class="field">
+            <label for="spouseNameInput">Spouse Name</label>
+            <input type="text" id="spouseNameInput" placeholder="Enter spouse's full name">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="spouseRoleInput">Label</label>
+              <input type="text" id="spouseRoleInput" value="Spouse">
+            </div>
+            <div class="field">
+              <label for="spouseYearsInput">Years (optional)</label>
+              <input type="text" id="spouseYearsInput" placeholder="e.g., 1962">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn" id="btnCancelSpouse">Cancel</button>
+            <button type="button" class="btn btn-primary" id="btnSaveSpouse">Add Spouse</button>
+          </div>
+        </div>
+
+        <div class="quick-add-box" id="addChildBox">
+          <div class="field">
+            <label for="childNameInput">Child Name</label>
+            <input type="text" id="childNameInput" placeholder="Enter child's full name">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="childRoleInput">Label</label>
+              <input type="text" id="childRoleInput" value="Child">
+            </div>
+            <div class="field">
+              <label for="childYearsInput">Years (optional)</label>
+              <input type="text" id="childYearsInput" placeholder="e.g., 1995">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn" id="btnCancelChild">Cancel</button>
+            <button type="button" class="btn btn-primary" id="btnSaveChild">Add Child</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-backdrop" id="resetModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-header">
+        <h2 id="resetModalTitle">Reset Family Tree?</h2>
+        <button type="button" class="modal-close" id="btnCloseResetModal" aria-label="Close">&times;</button>
+      </div>
+      <p style="margin:0 0 16px 0;font-size:14px;color:var(--muted);">
+        This restores the starter tree with all 80 entries (62 named + 18 placeholders) across 5 generations and all 4 cross-branch marriages. Export a JSON backup first if needed.
+      </p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn" id="btnCancelReset">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmReset">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // STEP 1 (FOR LIVE REAL-TIME SYNC ON GITHUB PAGES):
+      // Paste your Firebase Firestore config object below from:
+      // Firebase Console -> Project Settings -> Your Apps -> Web App (</>)
+      // Until you replace "PASTE_YOUR_API_KEY", the app runs cleanly in Local Mode.
+      // =========================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: "PASTE_YOUR_API_KEY",
+        authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+        projectId: "PASTE_YOUR_PROJECT_ID",
+        storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+        messagingSenderId: "PASTE_SENDER_ID",
+        appId: "PASTE_APP_ID"
+      };
+      const FIRESTORE_DOC_COLLECTION = "familyTrees";
+      const FIRESTORE_DOC_ID = "noor-muhammad-family-tree";
+
+      const STORAGE_KEY = "noor_muhammad_family_tree_v4";
+
+      function createInitialData() {
+        return {
+          rootId: "noor",
+          updatedAt: Date.now(),
+          crossLinks: [
+            { id: "m1", a: "sadiq", b: "sabra", code: "M1", color: "#b08948", bg: "#f5efe3", label: "Sadiq & Sabra" },
+            { id: "m2", a: "anees", b: "erum", code: "M2", color: "#2f6f68", bg: "#e6f2f0", label: "Anees & Erum" },
+            { id: "m3", a: "asim", b: "sajda", code: "M3", color: "#7c4d68", bg: "#f4ecf0", label: "Asim & Sajda" },
+            { id: "m4", a: "ovais", b: "abeer", code: "M4", color: "#476285", bg: "#e9eff5", label: "Ovais & Abeer" }
+          ],
+          nodes: {
+            noor: {
+              id: "noor", name: "Noor Muhammad", role: "Grandfather", years: "", location: "", notes: "",
+              parentId: null, spouseId: "aisha", isSpouse: false,
+              childrenIds: ["ismail", "siddiq", "aziz", "sattar", "younus", "yaseen"]
+            },
+            aisha: {
+              id: "aisha", name: "Aisha Muhammad", role: "Grandmother", years: "", location: "", notes: "",
+              parentId: null, spouseId: "noor", isSpouse: true, childrenIds: []
+            },
+
+            // 1. Muhammad Ismail & Zohra (8 kids)
+            ismail: {
+              id: "ismail", name: "Muhammad Ismail", role: "1st Son · Eldest", years: "", location: "", notes: "",
+              parentId: "noor", spouseId: "zohra", isSpouse: false,
+              childrenIds: ["rukhsana", "farid", "munaf", "sadiq", "nasir", "sadia", "aasia", "aqeel"]
+            },
+            zohra: { id: "zohra", name: "Zohra", role: "Wife", years: "", location: "", notes: "", parentId: null, spouseId: "ismail", isSpouse: true, childrenIds: [] },
+            rukhsana: {
+              id: "rukhsana", name: "Rukhsana", role: "Child", years: "", location: "", notes: "",
+              parentId: "ismail", spouseId: "rukhsana_sp", isSpouse: false,
+              childrenIds: ["rukhsana_aamir", "rukhsana_c2", "rukhsana_c3"]
+            },
+            rukhsana_sp: { id: "rukhsana_sp", name: "[Husband]", role: "Husband", years: "", location: "", notes: "Placeholder — click to add name", parentId: null, spouseId: "rukhsana", isSpouse: true, childrenIds: [] },
+            rukhsana_aamir: { id: "rukhsana_aamir", name: "Aamir", role: "Child", years: "", location: "", notes: "", parentId: "rukhsana", spouseId: null, isSpouse: false, childrenIds: [] },
+            rukhsana_c2: { id: "rukhsana_c2", name: "[Child 2]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "rukhsana", spouseId: null, isSpouse: false, childrenIds: [] },
+            rukhsana_c3: { id: "rukhsana_c3", name: "[Child 3]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "rukhsana", spouseId: null, isSpouse: false, childrenIds: [] },
+            farid: { id: "farid", name: "Farid", role: "Child", years: "", location: "", notes: "", parentId: "ismail", spouseId: null, isSpouse: false, childrenIds: [] },
+            munaf: { id: "munaf", name: "Munaf", role: "Child", years: "", location: "", notes: "", parentId: "ismail", spouseId: null, isSpouse: false, childrenIds: [] },
+            sadiq: {
+              id: "sadiq", name: "Sadiq", role: "Child", years: "", location: "", notes: "Married to Sabra (Abdul Aziz's branch)",
+              parentId: "ismail", spouseId: null, isSpouse: false, childrenIds: ["ovais", "rabiya"]
+            },
+            ovais: {
+              id: "ovais", name: "Ovais", role: "Child", years: "", location: "", notes: "Married to Abeer (Asim & Sajda's daughter)",
+              parentId: "sadiq", spouseId: null, isSpouse: false, childrenIds: ["ovais_c1"]
+            },
+            ovais_c1: { id: "ovais_c1", name: "[Child 1]", role: "Gen 5", years: "", location: "", notes: "Placeholder — click to add name", parentId: "ovais", spouseId: null, isSpouse: false, childrenIds: [] },
+            rabiya: {
+              id: "rabiya", name: "Rabiya", role: "Child", years: "", location: "", notes: "",
+              parentId: "sadiq", spouseId: "rabiya_sp", isSpouse: false, childrenIds: ["rabiya_c1", "rabiya_c2"]
+            },
+            rabiya_sp: { id: "rabiya_sp", name: "[Spouse]", role: "Spouse", years: "", location: "", notes: "Placeholder — click to add name", parentId: null, spouseId: "rabiya", isSpouse: true, childrenIds: [] },
+            rabiya_c1: { id: "rabiya_c1", name: "[Child 1]", role: "Gen 5", years: "", location: "", notes: "Placeholder — click to add name", parentId: "rabiya", spouseId: null, isSpouse: false, childrenIds: [] },
+            rabiya_c2: { id: "rabiya_c2", name: "[Child 2]", role: "Gen 5", years: "", location: "", notes: "Placeholder — click to add name", parentId: "rabiya", spouseId: null, isSpouse: false, childrenIds: [] },
+            nasir: { id: "nasir", name: "Nasir", role: "Child", years: "", location: "", notes: "", parentId: "ismail", spouseId: null, isSpouse: false, childrenIds: [] },
+            sadia: { id: "sadia", name: "Sadia", role: "Child", years: "", location: "", notes: "", parentId: "ismail", spouseId: null, isSpouse: false, childrenIds: [] },
+            aasia: { id: "aasia", name: "Aasia", role: "Child", years: "", location: "", notes: "", parentId: "ismail", spouseId: null, isSpouse: false, childrenIds: [] },
+            aqeel: { id: "aqeel", name: "Aqeel", role: "Child", years: "", location: "", notes: "", parentId: "ismail", spouseId: null, isSpouse: false, childrenIds: [] },
+
+            // 2. Muhammad Siddiq & Zubaida (6 kids)
+            siddiq: {
+              id: "siddiq", name: "Muhammad Siddiq", role: "2nd Son", years: "", location: "", notes: "",
+              parentId: "noor", spouseId: "zubaida", isSpouse: false,
+              childrenIds: ["khalid", "aslam", "fahmeeda", "sayeda", "arif", "anees"]
+            },
+            zubaida: { id: "zubaida", name: "Zubaida", role: "Wife", years: "", location: "", notes: "", parentId: null, spouseId: "siddiq", isSpouse: true, childrenIds: [] },
+            khalid: { id: "khalid", name: "Khalid", role: "Child", years: "", location: "", notes: "", parentId: "siddiq", spouseId: null, isSpouse: false, childrenIds: [] },
+            aslam: { id: "aslam", name: "Aslam", role: "Child", years: "", location: "", notes: "", parentId: "siddiq", spouseId: null, isSpouse: false, childrenIds: [] },
+            fahmeeda: { id: "fahmeeda", name: "Fahmeeda", role: "Child", years: "", location: "", notes: "", parentId: "siddiq", spouseId: null, isSpouse: false, childrenIds: [] },
+            sayeda: { id: "sayeda", name: "Sayeda", role: "Child", years: "", location: "", notes: "", parentId: "siddiq", spouseId: null, isSpouse: false, childrenIds: [] },
+            arif: { id: "arif", name: "Arif", role: "Child", years: "", location: "", notes: "", parentId: "siddiq", spouseId: null, isSpouse: false, childrenIds: [] },
+            anees: {
+              id: "anees", name: "Anees", role: "Child", years: "", location: "", notes: "Married to Erum (Abdul Sattar's branch) · Daughters: Javeria, Habiba, Khadija",
+              parentId: "siddiq", spouseId: null, isSpouse: false, childrenIds: []
+            },
+
+            // 3. Abdul Aziz & Khursheed (5 kids — all 5 families added!)
+            aziz: {
+              id: "aziz", name: "Abdul Aziz", role: "3rd Son", years: "", location: "", notes: "",
+              parentId: "noor", spouseId: "khursheed", isSpouse: false,
+              childrenIds: ["sabra", "sajda", "huma", "naheed", "yasir"]
+            },
+            khursheed: { id: "khursheed", name: "Khursheed", role: "Wife", years: "", location: "", notes: "", parentId: null, spouseId: "aziz", isSpouse: true, childrenIds: [] },
+            sabra: { id: "sabra", name: "Sabra", role: "Child", years: "", location: "", notes: "Married to Sadiq (Muhammad Ismail's branch) · Children: Ovais, Rabiya", parentId: "aziz", spouseId: null, isSpouse: false, childrenIds: [] },
+            sajda: { id: "sajda", name: "Sajda", role: "Child", years: "", location: "", notes: "Married to Asim (Abdul Sattar's branch) · Daughters: Abeer, Sara", parentId: "aziz", spouseId: null, isSpouse: false, childrenIds: [] },
+            huma: {
+              id: "huma", name: "Huma", role: "Child", years: "", location: "", notes: "",
+              parentId: "aziz", spouseId: "shahid", isSpouse: false, childrenIds: ["huma_c1", "huma_c2"]
+            },
+            shahid: { id: "shahid", name: "Shahid", role: "Husband", years: "", location: "", notes: "", parentId: null, spouseId: "huma", isSpouse: true, childrenIds: [] },
+            huma_c1: { id: "huma_c1", name: "[Child 1]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "huma", spouseId: null, isSpouse: false, childrenIds: [] },
+            huma_c2: { id: "huma_c2", name: "[Child 2]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "huma", spouseId: null, isSpouse: false, childrenIds: [] },
+            naheed: {
+              id: "naheed", name: "Naheed", role: "Child", years: "", location: "", notes: "",
+              parentId: "aziz", spouseId: "taufeeq", isSpouse: false, childrenIds: ["naheed_c1", "naheed_c2"]
+            },
+            taufeeq: { id: "taufeeq", name: "Taufeeq", role: "Husband", years: "", location: "", notes: "", parentId: null, spouseId: "naheed", isSpouse: true, childrenIds: [] },
+            naheed_c1: { id: "naheed_c1", name: "[Child 1]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "naheed", spouseId: null, isSpouse: false, childrenIds: [] },
+            naheed_c2: { id: "naheed_c2", name: "[Child 2]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "naheed", spouseId: null, isSpouse: false, childrenIds: [] },
+            yasir: {
+              id: "yasir", name: "Yasir", role: "Child", years: "", location: "", notes: "",
+              parentId: "aziz", spouseId: "alveena", isSpouse: false, childrenIds: ["yasir_c1"]
+            },
+            alveena: { id: "alveena", name: "Alveena", role: "Wife", years: "", location: "", notes: "", parentId: null, spouseId: "yasir", isSpouse: true, childrenIds: [] },
+            yasir_c1: { id: "yasir_c1", name: "[Child 1]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "yasir", spouseId: null, isSpouse: false, childrenIds: [] },
+
+            // 4. Abdul Sattar & NoorJahan (4 kids — all 4 families added!)
+            sattar: {
+              id: "sattar", name: "Abdul Sattar", role: "4th Son", years: "", location: "", notes: "",
+              parentId: "noor", spouseId: "noorjahan", isSpouse: false,
+              childrenIds: ["asim", "salman", "erum", "saad"]
+            },
+            noorjahan: { id: "noorjahan", name: "NoorJahan", role: "Wife", years: "", location: "", notes: "", parentId: null, spouseId: "sattar", isSpouse: true, childrenIds: [] },
+            asim: {
+              id: "asim", name: "Asim", role: "Child", years: "", location: "", notes: "Married to Sajda (Abdul Aziz's branch)",
+              parentId: "sattar", spouseId: null, isSpouse: false, childrenIds: ["abeer", "sara"]
+            },
+            abeer: { id: "abeer", name: "Abeer", role: "Daughter", years: "", location: "", notes: "Married to Ovais (Sadiq & Sabra's son)", parentId: "asim", spouseId: null, isSpouse: false, childrenIds: [] },
+            sara: { id: "sara", name: "Sara", role: "Daughter", years: "", location: "", notes: "", parentId: "asim", spouseId: null, isSpouse: false, childrenIds: [] },
+            salman: {
+              id: "salman", name: "Salman", role: "Child", years: "", location: "", notes: "",
+              parentId: "sattar", spouseId: "saba", isSpouse: false, childrenIds: ["maheen", "ahsan", "hadiya"]
+            },
+            saba: { id: "saba", name: "Saba", role: "Wife", years: "", location: "", notes: "", parentId: null, spouseId: "salman", isSpouse: true, childrenIds: [] },
+            maheen: { id: "maheen", name: "Maheen", role: "Child", years: "", location: "", notes: "", parentId: "salman", spouseId: null, isSpouse: false, childrenIds: [] },
+            ahsan: { id: "ahsan", name: "Ahsan", role: "Child", years: "", location: "", notes: "", parentId: "salman", spouseId: null, isSpouse: false, childrenIds: [] },
+            hadiya: { id: "hadiya", name: "Hadiya", role: "Child", years: "", location: "", notes: "", parentId: "salman", spouseId: null, isSpouse: false, childrenIds: [] },
+            erum: {
+              id: "erum", name: "Erum", role: "Child", years: "", location: "", notes: "Married to Anees (Muhammad Siddiq's branch)",
+              parentId: "sattar", spouseId: null, isSpouse: false, childrenIds: ["javeria", "habiba", "khadija"]
+            },
+            javeria: { id: "javeria", name: "Javeria", role: "Daughter", years: "", location: "", notes: "", parentId: "erum", spouseId: null, isSpouse: false, childrenIds: [] },
+            habiba: { id: "habiba", name: "Habiba", role: "Daughter", years: "", location: "", notes: "", parentId: "erum", spouseId: null, isSpouse: false, childrenIds: [] },
+            khadija: { id: "khadija", name: "Khadija", role: "Daughter", years: "", location: "", notes: "", parentId: "erum", spouseId: null, isSpouse: false, childrenIds: [] },
+            saad: {
+              id: "saad", name: "Saad", role: "Child", years: "", location: "", notes: "",
+              parentId: "sattar", spouseId: "umaima", isSpouse: false, childrenIds: ["saad_c1", "saad_c2", "saad_c3"]
+            },
+            umaima: { id: "umaima", name: "Umaima", role: "Wife", years: "", location: "", notes: "", parentId: null, spouseId: "saad", isSpouse: true, childrenIds: [] },
+            saad_c1: { id: "saad_c1", name: "[Child 1]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "saad", spouseId: null, isSpouse: false, childrenIds: [] },
+            saad_c2: { id: "saad_c2", name: "[Child 2]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "saad", spouseId: null, isSpouse: false, childrenIds: [] },
+            saad_c3: { id: "saad_c3", name: "[Child 3]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "saad", spouseId: null, isSpouse: false, childrenIds: [] },
+
+            // 5. Muhammad Younus & Jameela (3 kids)
+            younus: {
+              id: "younus", name: "Muhammad Younus", role: "5th Son", years: "", location: "", notes: "",
+              parentId: "noor", spouseId: "jameela", isSpouse: false,
+              childrenIds: ["faisal", "aamir", "sana"]
+            },
+            jameela: { id: "jameela", name: "Jameela", role: "Wife", years: "", location: "", notes: "", parentId: null, spouseId: "younus", isSpouse: true, childrenIds: [] },
+            faisal: {
+              id: "faisal", name: "Faisal", role: "Child", years: "", location: "", notes: "",
+              parentId: "younus", spouseId: "nadia", isSpouse: false, childrenIds: ["faisal_c1", "faisal_c2", "faisal_c3"]
+            },
+            nadia: { id: "nadia", name: "Nadia", role: "Wife", years: "", location: "", notes: "", parentId: null, spouseId: "faisal", isSpouse: true, childrenIds: [] },
+            faisal_c1: { id: "faisal_c1", name: "[Child 1]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "faisal", spouseId: null, isSpouse: false, childrenIds: [] },
+            faisal_c2: { id: "faisal_c2", name: "[Child 2]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "faisal", spouseId: null, isSpouse: false, childrenIds: [] },
+            faisal_c3: { id: "faisal_c3", name: "[Child 3]", role: "Child", years: "", location: "", notes: "Placeholder — click to add name", parentId: "faisal", spouseId: null, isSpouse: false, childrenIds: [] },
+            aamir: { id: "aamir", name: "Aamir", role: "Child", years: "", location: "", notes: "", parentId: "younus", spouseId: null, isSpouse: false, childrenIds: [] },
+            sana: { id: "sana", name: "Sana", role: "Child", years: "", location: "", notes: "", parentId: "younus", spouseId: null, isSpouse: false, childrenIds: [] },
+
+            // 6. Muhammad Yaseen & Tasneem Yaseen (2 kids)
+            yaseen: {
+              id: "yaseen", name: "Muhammad Yaseen", role: "6th Son · Dad", years: "", location: "", notes: "",
+              parentId: "noor", spouseId: "tasneem", isSpouse: false,
+              childrenIds: ["basit", "sarwat"]
+            },
+            tasneem: { id: "tasneem", name: "Tasneem Yaseen", role: "Wife · Mom", years: "", location: "", notes: "", parentId: null, spouseId: "yaseen", isSpouse: true, childrenIds: [] },
+            basit: {
+              id: "basit", name: "Abdul Basit", role: "Son of Yaseen", years: "", location: "", notes: "",
+              parentId: "yaseen", spouseId: "nomita", isSpouse: false,
+              childrenIds: ["aleena", "aashir"]
+            },
+            nomita: { id: "nomita", name: "Nomita Basit", role: "Wife", years: "", location: "", notes: "", parentId: null, spouseId: "basit", isSpouse: true, childrenIds: [] },
+            sarwat: { id: "sarwat", name: "Sarwat Yaseen", role: "Child of Yaseen", years: "", location: "", notes: "", parentId: "yaseen", spouseId: null, isSpouse: false, childrenIds: [] },
+            aleena: { id: "aleena", name: "Aleena Basit", role: "Child", years: "", location: "", notes: "", parentId: "basit", spouseId: null, isSpouse: false, childrenIds: [] },
+            aashir: { id: "aashir", name: "Aashir Basit", role: "Child", years: "", location: "", notes: "", parentId: "basit", spouseId: null, isSpouse: false, childrenIds: [] }
+          }
+        };
+      }
+
+      let treeData = loadLocalState();
+      let activeBranch = "all";
+      let viewMode = "tree";
+      let searchTerm = "";
+      let showCrossLinks = true;
+      let zoom = 1;
+      let selectedPersonId = null;
+
+      // Firebase live-sync handles
+      let syncMode = "local"; // "local" | "connecting" | "live" | "error"
+      let dbRef = null;
+      let isApplyingRemote = false;
+
+      function isFirebaseConfigured() {
+        return FIREBASE_CONFIG &&
+          FIREBASE_CONFIG.apiKey &&
+          FIREBASE_CONFIG.apiKey.indexOf("PASTE_") === -1 &&
+          FIREBASE_CONFIG.projectId &&
+          FIREBASE_CONFIG.projectId.indexOf("PASTE_") === -1;
+      }
+
+      function loadScript(src) {
+        return new Promise(function (resolve, reject) {
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = true;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      function initFirebaseSync() {
+        if (!isFirebaseConfigured()) {
+          syncMode = "local";
+          renderStats();
+          return;
+        }
+        syncMode = "connecting";
+        renderStats();
+        Promise.all([
+          loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"),
+          loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js")
+        ]).then(function () {
+          if (!window.firebase.apps.length) {
+            window.firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          const db = window.firebase.firestore();
+          dbRef = db.collection(FIRESTORE_DOC_COLLECTION).doc(FIRESTORE_DOC_ID);
+
+          dbRef.onSnapshot(function (snap) {
+            if (snap.exists) {
+              const remote = snap.data();
+              if (remote && remote.rootId && remote.nodes && remote.nodes[remote.rootId]) {
+                if (!Array.isArray(remote.crossLinks)) remote.crossLinks = [];
+                isApplyingRemote = true;
+                treeData = remote;
+                saveLocalOnly();
+                renderAll();
+                isApplyingRemote = false;
+              }
+            } else {
+              // Seed Firestore on very first run
+              dbRef.set(treeData).catch(function () {});
+            }
+            syncMode = "live";
+            renderStats();
+          }, function () {
+            syncMode = "error";
+            renderStats();
+          });
+        }).catch(function () {
+          syncMode = "error";
+          renderStats();
+        });
+      }
+
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.rootId && parsed.nodes && parsed.nodes[parsed.rootId]) {
+              if (!Array.isArray(parsed.crossLinks)) parsed.crossLinks = [];
+              return parsed;
+            }
+          }
+        } catch (err) {}
+        return createInitialData();
+      }
+
+      function saveLocalOnly() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
+        } catch (err) {}
+      }
+
+      function saveState() {
+        treeData.updatedAt = Date.now();
+        saveLocalOnly();
+        if (dbRef && !isApplyingRemote) {
+          dbRef.set(treeData).catch(function () {
+            syncMode = "error";
+            renderStats();
+            showToast("Could not sync to cloud — saved locally");
+          });
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      function makeId(prefix) {
+        return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      }
+
+      function isPlaceholder(p) {
+        return p && /^\[.*\]$/.test(String(p.name || "").trim());
+      }
+
+      function getDirectAnchor(personId) {
+        const p = treeData.nodes[personId];
+        if (!p) return null;
+        if (p.isSpouse && p.spouseId && treeData.nodes[p.spouseId]) return p.spouseId;
+        return personId;
+      }
+
+      function getCrossLinkFor(personId) {
+        const links = treeData.crossLinks || [];
+        for (let i = 0; i < links.length; i++) {
+          const l = links[i];
+          if (!treeData.nodes[l.a] || !treeData.nodes[l.b]) continue;
+          if (l.a === personId) return { link: l, partnerId: l.b };
+          if (l.b === personId) return { link: l, partnerId: l.a };
+        }
+        return null;
+      }
+
+      function computeStats() {
+        const vals = Object.values(treeData.nodes);
+        const total = vals.length;
+        const placeholders = vals.filter(isPlaceholder).length;
+        let maxGen = 1;
+        function walk(id, depth) {
+          if (depth > maxGen) maxGen = depth;
+          const node = treeData.nodes[id];
+          if (!node || !node.childrenIds) return;
+          node.childrenIds.forEach(function (cid) { if (treeData.nodes[cid]) walk(cid, depth + 1); });
+        }
+        walk(treeData.rootId, 1);
+        return { total: total, named: total - placeholders, placeholders: placeholders, maxGen: maxGen };
+      }
+
+      function renderStats() {
+        const s = computeStats();
+        let syncHtml = '<span class="sync-pill"><span class="sync-dot"></span>Local Preview</span>';
+        if (syncMode === "live") syncHtml = '<span class="sync-pill live"><span class="sync-dot"></span>Live Sync Connected</span>';
+        else if (syncMode === "connecting") syncHtml = '<span class="sync-pill warn"><span class="sync-dot"></span>Connecting to DB...</span>';
+        else if (syncMode === "error") syncHtml = '<span class="sync-pill warn"><span class="sync-dot"></span>Sync Offline (Local)</span>';
+
+        document.getElementById("statsRow").innerHTML =
+          '<span class="stat-pill">' + s.named + ' named &middot; ' + s.placeholders + ' placeholders</span>' +
+          '<span class="stat-pill">' + s.maxGen + ' generations</span>' +
+          syncHtml;
+      }
+
+      function renderMarriageChips() {
+        const container = document.getElementById("marriageChips");
+        const links = (treeData.crossLinks || []).filter(function (l) {
+          return treeData.nodes[l.a] && treeData.nodes[l.b];
+        });
+        let html = "";
+        links.forEach(function (l) {
+          html +=
+            '<button type="button" class="marriage-chip" data-person="' + l.a + '" style="border-color:' + l.color + ';color:' + l.color + ';">' +
+            '<span class="chip-dot" style="background:' + l.color + ';"></span>' +
+            escapeHtml(l.code + ": " + l.label) +
+            '</button>';
+        });
+        container.innerHTML = html;
+        container.querySelectorAll(".marriage-chip").forEach(function (btn) {
+          btn.addEventListener("click", function () { openPersonModal(btn.getAttribute("data-person"), null); });
+        });
+      }
+
+      function renderBranchTabs() {
+        const tabsEl = document.getElementById("branchTabs");
+        const root = treeData.nodes[treeData.rootId];
+        const sons = (root && root.childrenIds) ? root.childrenIds : [];
+        let html = '<button type="button" class="tab' + (activeBranch === "all" ? " active" : "") + '" data-branch="all">All Branches</button>';
+        sons.forEach(function (id) {
+          const p = treeData.nodes[id];
+          if (!p) return;
+          const shortName = p.name.split(" ").slice(-1)[0];
+          html += '<button type="button" class="tab' + (activeBranch === id ? " active" : "") + '" data-branch="' + id + '">' + escapeHtml(shortName) + '</button>';
+        });
+        tabsEl.innerHTML = html;
+        tabsEl.querySelectorAll(".tab").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            activeBranch = btn.getAttribute("data-branch");
+            renderAll();
+            setTimeout(fitZoom, 30);
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function wrapNameLines(name, maxChars) {
+        const words = String(name || "").trim().split(/\s+/);
+        if (words.length <= 1 || name.length <= maxChars) return [name];
+        const lines = [];
+        let current = "";
+        words.forEach(function (w) {
+          if (!current) current = w;
+          else if ((current + " " + w).length <= maxChars) current += " " + w;
+          else { lines.push(current); current = w; }
+        });
+        if (current) lines.push(current);
+        return lines.slice(0, 2);
+      }
+
+      function matchesSearch(person) {
+        if (!searchTerm) return false;
+        const q = searchTerm.toLowerCase();
+        return (
+          (person.name && person.name.toLowerCase().includes(q)) ||
+          (person.role && person.role.toLowerCase().includes(q)) ||
+          (person.location && person.location.toLowerCase().includes(q)) ||
+          (person.notes && person.notes.toLowerCase().includes(q))
+        );
+      }
+
+      // ================= SVG TREE LAYOUT =================
+      const CARD_W = 128;
+      const CARD_H = 68;
+      const SPOUSE_GAP = 16;
+      const SIBLING_GAP = 14;
+      const LEVEL_GAP = 48;
+      const PAD_X = 24;
+      const PAD_Y = 24;
+
+      function measureSubtree(nodeId) {
+        const node = treeData.nodes[nodeId];
+        if (!node) return { width: CARD_W, unitW: CARD_W, children: [] };
+        const hasSpouse = node.spouseId && treeData.nodes[node.spouseId];
+        const unitW = hasSpouse ? (CARD_W * 2 + SPOUSE_GAP) : CARD_W;
+        const validChildren = (node.childrenIds || []).filter(function (cid) { return !!treeData.nodes[cid]; });
+        if (validChildren.length === 0) return { id: nodeId, width: unitW, unitW: unitW, hasSpouse: !!hasSpouse, children: [] };
+        const childLayouts = validChildren.map(measureSubtree);
+        const totalChildrenW = childLayouts.reduce(function (acc, c) { return acc + c.width; }, 0) + SIBLING_GAP * (childLayouts.length - 1);
+        return { id: nodeId, width: Math.max(unitW, totalChildrenW), unitW: unitW, hasSpouse: !!hasSpouse, children: childLayouts, totalChildrenW: totalChildrenW };
+      }
+
+      function renderTreeSvg() {
+        const container = document.getElementById("treeSvgContainer");
+        const focusRootId = (activeBranch !== "all" && treeData.nodes[activeBranch]) ? activeBranch : treeData.rootId;
+        const layout = measureSubtree(focusRootId);
+        const cardPositions = {};
+
+        let maxDepth = 0;
+        function assignCoords(item, leftX, depth) {
+          if (depth > maxDepth) maxDepth = depth;
+          const centerX = leftX + item.width / 2;
+          item.y = PAD_Y + depth * (CARD_H + LEVEL_GAP);
+          item.centerX = centerX;
+          item.unitLeftX = centerX - item.unitW / 2;
+          if (item.hasSpouse) {
+            item.primaryX = item.unitLeftX;
+            item.spouseX = item.unitLeftX + CARD_W + SPOUSE_GAP;
+            item.stemX = item.unitLeftX + CARD_W + SPOUSE_GAP / 2;
+          } else {
+            item.primaryX = item.unitLeftX;
+            item.spouseX = null;
+            item.stemX = centerX;
+          }
+          if (item.children.length > 0) {
+            let curX = centerX - item.totalChildrenW / 2;
+            item.children.forEach(function (ch) {
+              assignCoords(ch, curX, depth + 1);
+              curX += ch.width + SIBLING_GAP;
+            });
+          }
+        }
+        assignCoords(layout, PAD_X, 0);
+
+        const activeLinks = showCrossLinks ? (treeData.crossLinks || []).filter(function (l) {
+          return treeData.nodes[l.a] && treeData.nodes[l.b];
+        }) : [];
+
+        const linesSvg = [];
+        const nodesSvg = [];
+        const arcsSvg = [];
+
+        function drawCard(person, x, y, isRoot, isSpouseCard) {
+          cardPositions[person.id] = { x: x, y: y, cx: x + CARD_W / 2, bottom: y + CARD_H };
+          const isMatch = matchesSearch(person);
+          const ph = isPlaceholder(person);
+          const linkInfo = getCrossLinkFor(person.id);
+          const bgFill = isRoot ? "#1f3a32" : (ph ? "#fcfaf6" : (isSpouseCard ? "#f5efe3" : (person.childrenIds && person.childrenIds.length > 0 ? "#e8efe9" : "#ffffff")));
+          const stroke = isRoot ? "#1f3a32" : (linkInfo ? linkInfo.link.color : (ph ? "#a5afa8" : (isSpouseCard ? "#b08948" : (person.childrenIds && person.childrenIds.length > 0 ? "#1f3a32" : "#c7c0b2"))));
+          const dash = ph ? ' stroke-dasharray="4,3"' : "";
+          const nameColor = isRoot ? "#ffffff" : (ph ? "#6b7280" : "#1f3a32");
+          const fontStyle = ph ? ' font-style="italic"' : "";
+          const roleColor = isRoot ? "#d9cbb0" : (isSpouseCard ? "#8b6b32" : "#5b6560");
+          const nameLines = wrapNameLines(person.name, 13);
+          const roleText = (person.role || (isSpouseCard ? "Spouse" : "Member")).toUpperCase().slice(0, 17);
+
+          let g = '<g class="node-card' + (isMatch ? " highlighted" : "") + '" data-id="' + person.id + '">';
+          g += '<rect class="card-bg" x="' + x + '" y="' + y + '" width="' + CARD_W + '" height="' + CARD_H + '" rx="8" fill="' + bgFill + '" stroke="' + stroke + '" stroke-width="' + (isRoot || isSpouseCard || linkInfo ? "2" : "1.4") + '"' + dash + '/>';
+          g += '<text x="' + (x + CARD_W / 2) + '" y="' + (y + 16) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + roleColor + '" letter-spacing="0.4">' + escapeHtml(roleText) + '</text>';
+
+          if (nameLines.length === 1) {
+            g += '<text x="' + (x + CARD_W / 2) + '" y="' + (linkInfo ? y + 34 : y + 40) + '" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" font-weight="700" fill="' + nameColor + '"' + fontStyle + '>' + escapeHtml(nameLines[0]) + '</text>';
+          } else {
+            g += '<text x="' + (x + CARD_W / 2) + '" y="' + (y + 32) + '" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="700" fill="' + nameColor + '"' + fontStyle + '>' + escapeHtml(nameLines[0]) + '</text>';
+            g += '<text x="' + (x + CARD_W / 2) + '" y="' + (y + 46) + '" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="700" fill="' + nameColor + '"' + fontStyle + '>' + escapeHtml(nameLines[1]) + '</text>';
+          }
+
+          if (linkInfo) {
+            const partner = treeData.nodes[linkInfo.partnerId];
+            const pillLabel = linkInfo.link.code + " · " + partner.name.split(" ")[0];
+            g += '<rect x="' + (x + 12) + '" y="' + (y + CARD_H - 20) + '" width="' + (CARD_W - 24) + '" height="15" rx="7.5" fill="' + linkInfo.link.color + '"/>';
+            g += '<text x="' + (x + CARD_W / 2) + '" y="' + (y + CARD_H - 9.5) + '" text-anchor="middle" font-size="8.8" font-weight="700" fill="#ffffff">' + escapeHtml(pillLabel) + '</text>';
+          }
+          g += '</g>';
+          return g;
+        }
+
+        function traverse(item, isRoot) {
+          const person = treeData.nodes[item.id];
+          if (!person) return;
+          if (item.hasSpouse) {
+            const spouse = treeData.nodes[person.spouseId];
+            const midY = item.y + CARD_H / 2;
+            linesSvg.push('<line x1="' + (item.primaryX + CARD_W) + '" y1="' + midY + '" x2="' + item.spouseX + '" y2="' + midY + '" stroke="#b08948" stroke-width="2.1"/>');
+            linesSvg.push('<circle cx="' + item.stemX + '" cy="' + midY + '" r="3.5" fill="#faf7f2" stroke="#b08948" stroke-width="1.6"/>');
+            nodesSvg.push(drawCard(spouse, item.spouseX, item.y, false, true));
+          }
+          nodesSvg.push(drawCard(person, item.primaryX, item.y, isRoot, false));
+
+          if (item.children.length > 0) {
+            const startY = item.hasSpouse ? (item.y + CARD_H / 2 + 3.5) : (item.y + CARD_H);
+            const busY = item.y + CARD_H + LEVEL_GAP / 2;
+            linesSvg.push('<line x1="' + item.stemX + '" y1="' + startY + '" x2="' + item.stemX + '" y2="' + busY + '" stroke="#6f7f76" stroke-width="1.8"/>');
+            const firstChildStem = item.children[0].centerX;
+            const lastChildStem = item.children[item.children.length - 1].centerX;
+            linesSvg.push('<line x1="' + Math.min(item.stemX, firstChildStem) + '" y1="' + busY + '" x2="' + Math.max(item.stemX, lastChildStem) + '" y2="' + busY + '" stroke="#6f7f76" stroke-width="1.8"/>');
+            item.children.forEach(function (ch) {
+              linesSvg.push('<line x1="' + ch.centerX + '" y1="' + busY + '" x2="' + ch.centerX + '" y2="' + ch.y + '" stroke="#6f7f76" stroke-width="1.8"/>');
+              traverse(ch, false);
+            });
+          }
+        }
+
+        traverse(layout, focusRootId === treeData.rootId);
+
+        let svgW = Math.max(460, layout.width + PAD_X * 2);
+        let svgH = PAD_Y * 2 + (maxDepth + 1) * CARD_H + maxDepth * LEVEL_GAP + 30;
+
+        if (activeBranch === "all" && activeLinks.length > 0) {
+          const baseBottom = svgH - 10;
+          activeLinks.forEach(function (l, idx) {
+            const posA = cardPositions[l.a];
+            const posB = cardPositions[l.b];
+            if (!posA || !posB) return;
+            const laneY = baseBottom + 16 + idx * 34;
+            const midX = (posA.cx + posB.cx) / 2;
+            arcsSvg.push(
+              '<path d="M ' + posA.cx + ' ' + posA.bottom + ' L ' + posA.cx + ' ' + laneY + ' L ' + posB.cx + ' ' + laneY + ' L ' + posB.cx + ' ' + posB.bottom + '" ' +
+              'fill="none" stroke="' + l.color + '" stroke-width="2" stroke-dasharray="6,4" stroke-linejoin="round"/>'
+            );
+            arcsSvg.push(
+              '<g class="node-card" data-id="' + l.a + '">' +
+              '<rect x="' + (midX - 70) + '" y="' + (laneY - 10) + '" width="140" height="20" rx="10" fill="' + l.bg + '" stroke="' + l.color + '" stroke-width="1.5"/>' +
+              '<text x="' + midX + '" y="' + (laneY + 3.5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + l.color + '">' + escapeHtml(l.code + " · " + l.label) + '</text>' +
+              '</g>'
+            );
+          });
+          svgH = baseBottom + 16 + activeLinks.length * 34 + 24;
+        }
+
+        container.innerHTML =
+          '<svg width="' + svgW + '" height="' + svgH + '" viewBox="0 0 ' + svgW + ' ' + svgH + '" xmlns="http://www.w3.org/2000/svg">' +
+          arcsSvg.join("") +
+          linesSvg.join("") +
+          nodesSvg.join("") +
+          '</svg>';
+
+        container.querySelectorAll(".node-card").forEach(function (el) {
+          el.addEventListener("click", function () { openPersonModal(el.getAttribute("data-id"), null); });
+        });
+      }
+
+      // ================= DIRECTORY VIEW =================
+      function renderDirectory() {
+        const dir = document.getElementById("directoryView");
+        const gens = [];
+        const focusRootId = (activeBranch !== "all" && treeData.nodes[activeBranch]) ? activeBranch : treeData.rootId;
+        function collect(id, genIndex) {
+          const p = treeData.nodes[id];
+          if (!p) return;
+          if (!gens[genIndex]) gens[genIndex] = [];
+          gens[genIndex].push(p);
+          if (p.spouseId && treeData.nodes[p.spouseId]) gens[genIndex].push(treeData.nodes[p.spouseId]);
+          (p.childrenIds || []).forEach(function (cid) { if (treeData.nodes[cid]) collect(cid, genIndex + 1); });
+        }
+        collect(focusRootId, 0);
+
+        const baseGenNum = focusRootId === treeData.rootId ? 1 : 2;
+        let html = "";
+        gens.forEach(function (list, idx) {
+          const filtered = list.filter(function (p) { return !searchTerm || matchesSearch(p); });
+          if (filtered.length === 0) return;
+          html += '<div class="dir-gen"><h3>Generation ' + (baseGenNum + idx) + '</h3><div class="dir-list">';
+          filtered.forEach(function (p) {
+            const ph = isPlaceholder(p);
+            const cls = "dir-card " + (ph ? "placeholder-card" : (p.isSpouse ? "spouse-card" : "direct-card")) + (matchesSearch(p) ? " highlighted" : "");
+            const linkInfo = getCrossLinkFor(p.id);
+            let linkHtml = "";
+            if (linkInfo) {
+              const partner = treeData.nodes[linkInfo.partnerId];
+              linkHtml = '<span class="dir-link-pill" style="background:' + linkInfo.link.color + ';">' + escapeHtml(linkInfo.link.code + " · Married to " + partner.name) + '</span>';
+            }
+            html +=
+              '<div class="' + cls + '" data-id="' + p.id + '">' +
+              '<div class="dir-role">' + escapeHtml(p.role || (p.isSpouse ? "Spouse" : "Member")) + '</div>' +
+              '<div class="dir-name"' + (ph ? ' style="font-style:italic;color:#6b7280;"' : '') + '>' + escapeHtml(p.name) + '</div>' +
+              '<div class="dir-meta">' + escapeHtml(ph ? "Click to fill in name" : (p.location || p.years || "Click to edit or add family")) + '</div>' +
+              linkHtml +
+              '</div>';
+          });
+          html += '</div></div>';
+        });
+        if (!html) html = '<p style="color:var(--muted);text-align:center;padding:24px;">No family members match &ldquo;' + escapeHtml(searchTerm) + '&rdquo;.</p>';
+        dir.innerHTML = html;
+        dir.querySelectorAll(".dir-card").forEach(function (el) {
+          el.addEventListener("click", function () { openPersonModal(el.getAttribute("data-id"), null); });
+        });
+      }
+
+      // ================= MODAL =================
+      const modalBackdrop = document.getElementById("personModalBackdrop");
+      const addSpouseBox = document.getElementById("addSpouseBox");
+      const addChildBox = document.getElementById("addChildBox");
+      const deleteConfirmStrip = document.getElementById("deleteConfirmStrip");
+      const linkedBanner = document.getElementById("linkedSpouseBanner");
+      let currentLinkedPartnerId = null;
+
+      function openPersonModal(personId, openAction) {
+        const person = treeData.nodes[personId];
+        if (!person) return;
+        selectedPersonId = personId;
+        document.getElementById("modalEyebrow").textContent = person.isSpouse ? "Spouse" : "Direct Lineage";
+        document.getElementById("modalTitle").textContent = person.name;
+        document.getElementById("inputName").value = person.name || "";
+        document.getElementById("inputRole").value = person.role || "";
+        document.getElementById("inputYears").value = person.years || "";
+        document.getElementById("inputLocation").value = person.location || "";
+        document.getElementById("inputNotes").value = person.notes || "";
+
+        const linkInfo = getCrossLinkFor(personId);
+        if (linkInfo) {
+          const partner = treeData.nodes[linkInfo.partnerId];
+          currentLinkedPartnerId = linkInfo.partnerId;
+          linkedBanner.style.background = linkInfo.link.bg;
+          linkedBanner.style.border = "1.5px solid " + linkInfo.link.color;
+          linkedBanner.style.color = linkInfo.link.color;
+          document.getElementById("linkedSpouseText").textContent = linkInfo.link.code + " · Married to " + partner.name;
+          linkedBanner.classList.add("open");
+        } else {
+          currentLinkedPartnerId = null;
+          linkedBanner.classList.remove("open");
+        }
+
+        addSpouseBox.classList.remove("open");
+        addChildBox.classList.remove("open");
+        deleteConfirmStrip.classList.remove("open");
+
+        const anchorId = getDirectAnchor(personId);
+        const anchor = treeData.nodes[anchorId];
+        const canAddSpouse = anchor && !anchor.spouseId && !linkInfo;
+        document.getElementById("btnToggleAddSpouse").style.display = canAddSpouse ? "inline-flex" : "none";
+        document.getElementById("btnAskDelete").style.display = (personId === treeData.rootId) ? "none" : "inline-flex";
+
+        modalBackdrop.classList.add("open");
+        if (openAction === "child") {
+          addChildBox.classList.add("open");
+          setTimeout(function () { document.getElementById("childNameInput").focus(); }, 60);
+        }
+      }
+
+      document.getElementById("btnJumpLinkedSpouse").addEventListener("click", function () {
+        if (currentLinkedPartnerId) openPersonModal(currentLinkedPartnerId, null);
+      });
+      function closePersonModal() { modalBackdrop.classList.remove("open"); selectedPersonId = null; }
+      document.getElementById("btnCloseModal").addEventListener("click", closePersonModal);
+      modalBackdrop.addEventListener("click", function (e) { if (e.target === modalBackdrop) closePersonModal(); });
+
+      document.getElementById("editPersonForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!selectedPersonId || !treeData.nodes[selectedPersonId]) return;
+        const name = document.getElementById("inputName").value.trim();
+        if (!name) return;
+        const p = treeData.nodes[selectedPersonId];
+        p.name = name;
+        p.role = document.getElementById("inputRole").value.trim();
+        p.years = document.getElementById("inputYears").value.trim();
+        p.location = document.getElementById("inputLocation").value.trim();
+        p.notes = document.getElementById("inputNotes").value.trim();
+        saveState();
+        renderAll();
+        closePersonModal();
+        showToast("Saved updates for " + p.name);
+      });
+
+      document.getElementById("btnToggleAddSpouse").addEventListener("click", function () {
+        addChildBox.classList.remove("open");
+        addSpouseBox.classList.toggle("open");
+        if (addSpouseBox.classList.contains("open")) document.getElementById("spouseNameInput").focus();
+      });
+      document.getElementById("btnCancelSpouse").addEventListener("click", function () { addSpouseBox.classList.remove("open"); });
+      document.getElementById("btnSaveSpouse").addEventListener("click", function () {
+        if (!selectedPersonId) return;
+        const name = document.getElementById("spouseNameInput").value.trim();
+        if (!name) return;
+        const anchorId = getDirectAnchor(selectedPersonId);
+        const anchor = treeData.nodes[anchorId];
+        if (!anchor || anchor.spouseId) return;
+        const newId = makeId("sp");
+        treeData.nodes[newId] = {
+          id: newId, name: name, role: document.getElementById("spouseRoleInput").value.trim() || "Spouse",
+          years: document.getElementById("spouseYearsInput").value.trim(), location: "", notes: "",
+          parentId: null, spouseId: anchorId, isSpouse: true, childrenIds: []
+        };
+        anchor.spouseId = newId;
+        saveState(); renderAll(); closePersonModal(); showToast("Added spouse " + name);
+      });
+
+      document.getElementById("btnToggleAddChild").addEventListener("click", function () {
+        addSpouseBox.classList.remove("open");
+        addChildBox.classList.toggle("open");
+        if (addChildBox.classList.contains("open")) document.getElementById("childNameInput").focus();
+      });
+      document.getElementById("btnCancelChild").addEventListener("click", function () { addChildBox.classList.remove("open"); });
+      document.getElementById("btnSaveChild").addEventListener("click", function () {
+        if (!selectedPersonId) return;
+        const name = document.getElementById("childNameInput").value.trim();
+        if (!name) return;
+        const anchorId = getDirectAnchor(selectedPersonId);
+        const anchor = treeData.nodes[anchorId];
+        if (!anchor) return;
+        const newId = makeId("ch");
+        treeData.nodes[newId] = {
+          id: newId, name: name, role: document.getElementById("childRoleInput").value.trim() || "Child",
+          years: document.getElementById("childYearsInput").value.trim(), location: "", notes: "",
+          parentId: anchorId, spouseId: null, isSpouse: false, childrenIds: []
+        };
+        if (!Array.isArray(anchor.childrenIds)) anchor.childrenIds = [];
+        anchor.childrenIds.push(newId);
+        saveState(); renderAll(); closePersonModal(); showToast("Added " + name);
+      });
+
+      document.getElementById("btnAskDelete").addEventListener("click", function () {
+        if (!selectedPersonId) return;
+        const p = treeData.nodes[selectedPersonId];
+        if (!p) return;
+        const extra = (!p.isSpouse && p.childrenIds && p.childrenIds.length > 0) ? " This will also remove their descendants." : "";
+        document.getElementById("deleteConfirmText").textContent = "Delete " + p.name + "?" + extra;
+        deleteConfirmStrip.classList.add("open");
+      });
+      document.getElementById("btnCancelDelete").addEventListener("click", function () { deleteConfirmStrip.classList.remove("open"); });
+      document.getElementById("btnConfirmDelete").addEventListener("click", function () {
+        if (!selectedPersonId || selectedPersonId === treeData.rootId) return;
+        const p = treeData.nodes[selectedPersonId];
+        if (!p) return;
+        const deletedName = p.name;
+        function removeSubtree(id) {
+          const node = treeData.nodes[id];
+          if (!node) return;
+          if (node.spouseId && treeData.nodes[node.spouseId] && treeData.nodes[node.spouseId].isSpouse) delete treeData.nodes[node.spouseId];
+          (node.childrenIds || []).forEach(removeSubtree);
+          delete treeData.nodes[id];
+        }
+        if (p.isSpouse) {
+          if (p.spouseId && treeData.nodes[p.spouseId]) treeData.nodes[p.spouseId].spouseId = null;
+          delete treeData.nodes[selectedPersonId];
+        } else {
+          if (p.parentId && treeData.nodes[p.parentId]) {
+            treeData.nodes[p.parentId].childrenIds = (treeData.nodes[p.parentId].childrenIds || []).filter(function (id) { return id !== selectedPersonId; });
+          }
+          if (activeBranch === selectedPersonId) activeBranch = "all";
+          removeSubtree(selectedPersonId);
+        }
+        saveState(); renderAll(); closePersonModal(); showToast("Removed " + deletedName);
+      });
+
+      // ================= ZOOM / VIEW / SEARCH / IO =================
+      function applyZoom() {
+        document.getElementById("treeStage").style.transform = "scale(" + zoom.toFixed(2) + ")";
+        document.getElementById("zoomLabel").textContent = Math.round(zoom * 100) + "%";
+      }
+      function fitZoom() {
+        const viewport = document.getElementById("treeViewport");
+        const svg = document.querySelector("#treeSvgContainer svg");
+        if (!viewport || !svg) return;
+        const availW = viewport.clientWidth - 36;
+        const svgW = parseFloat(svg.getAttribute("width")) || 800;
+        zoom = Math.max(0.14, Math.min(1.05, (availW - 8) / svgW));
+        applyZoom();
+      }
+      document.getElementById("btnZoomIn").addEventListener("click", function () { zoom = Math.min(1.6, +(zoom + 0.1).toFixed(2)); applyZoom(); });
+      document.getElementById("btnZoomOut").addEventListener("click", function () { zoom = Math.max(0.14, +(zoom - 0.08).toFixed(2)); applyZoom(); });
+      document.getElementById("btnZoomReset").addEventListener("click", fitZoom);
+
+      const btnToggleLinks = document.getElementById("btnToggleLinks");
+      btnToggleLinks.addEventListener("click", function () {
+        showCrossLinks = !showCrossLinks;
+        btnToggleLinks.textContent = showCrossLinks ? "Marriage Lines: On" : "Marriage Lines: Off";
+        btnToggleLinks.classList.toggle("toggled-off", !showCrossLinks);
+        renderTreeSvg();
+      });
+
+      document.getElementById("btnViewTree").addEventListener("click", function () {
+        viewMode = "tree";
+        document.getElementById("btnViewTree").classList.add("active");
+        document.getElementById("btnViewDir").classList.remove("active");
+        document.getElementById("treeViewWrap").classList.remove("hidden");
+        document.getElementById("directoryView").classList.remove("active");
+        fitZoom();
+      });
+      document.getElementById("btnViewDir").addEventListener("click", function () {
+        viewMode = "dir";
+        document.getElementById("btnViewDir").classList.add("active");
+        document.getElementById("btnViewTree").classList.remove("active");
+        document.getElementById("treeViewWrap").classList.add("hidden");
+        document.getElementById("directoryView").classList.add("active");
+        renderDirectory();
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      const searchClear = document.getElementById("searchClear");
+      searchInput.addEventListener("input", function () {
+        searchTerm = searchInput.value.trim();
+        searchClear.classList.toggle("visible", searchTerm.length > 0);
+        renderTreeSvg(); renderDirectory();
+      });
+      searchClear.addEventListener("click", function () {
+        searchInput.value = ""; searchTerm = "";
+        searchClear.classList.remove("visible");
+        renderTreeSvg(); renderDirectory();
+      });
+
+      document.getElementById("btnExport").addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(treeData, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "noor-muhammad-family-tree.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported family tree JSON");
+      });
+
+      const importFileInput = document.getElementById("importFileInput");
+      document.getElementById("btnImport").addEventListener("click", function () { importFileInput.click(); });
+      importFileInput.addEventListener("change", function () {
+        const file = importFileInput.files && importFileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !parsed.rootId || !parsed.nodes || !parsed.nodes[parsed.rootId]) {
+              showToast("Invalid family tree JSON file"); return;
+            }
+            if (!Array.isArray(parsed.crossLinks)) parsed.crossLinks = [];
+            treeData = parsed; activeBranch = "all";
+            saveState(); renderAll(); fitZoom();
+            showToast("Loaded family tree from " + file.name);
+          } catch (err) { showToast("Could not read JSON file"); }
+        };
+        reader.readAsText(file);
+        importFileInput.value = "";
+      });
+
+      document.getElementById("btnPrint").addEventListener("click", function () { window.print(); });
+
+      const resetModal = document.getElementById("resetModalBackdrop");
+      document.getElementById("btnReset").addEventListener("click", function () { resetModal.classList.add("open"); });
+      document.getElementById("btnCloseResetModal").addEventListener("click", function () { resetModal.classList.remove("open"); });
+      document.getElementById("btnCancelReset").addEventListener("click", function () { resetModal.classList.remove("open"); });
+      resetModal.addEventListener("click", function (e) { if (e.target === resetModal) resetModal.classList.remove("open"); });
+      document.getElementById("btnConfirmReset").addEventListener("click", function () {
+        treeData = createInitialData(); activeBranch = "all";
+        saveState(); renderAll(); fitZoom();
+        resetModal.classList.remove("open");
+        showToast("Restored starter family tree");
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { closePersonModal(); resetModal.classList.remove("open"); }
+      });
+
+      function renderAll() {
+        renderStats();
+        renderMarriageChips();
+        renderBranchTabs();
+        renderTreeSvg();
+        if (viewMode === "dir") renderDirectory();
+      }
+
+      renderAll();
+      setTimeout(fitZoom, 60);
+      initFirebaseSync();
+    })();
+  </script>
+</body>
+</html>
