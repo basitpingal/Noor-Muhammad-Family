@@ -1196,13 +1196,16 @@
       function measureSubtree(nodeId) {
         const node = treeData.nodes[nodeId];
         if (!node) return { width: CARD_W, unitW: CARD_W, children: [] };
-        const hasSpouse = node.spouseId && treeData.nodes[node.spouseId];
+        const directSpouse = node.spouseId && treeData.nodes[node.spouseId];
+        const crossLinkInfo = !directSpouse ? getCrossLinkFor(nodeId) : null;
+        const hasSpouse = !!(directSpouse || crossLinkInfo);
+        const isLinkedSpouse = !!(crossLinkInfo && !directSpouse);
         const unitW = hasSpouse ? (CARD_W * 2 + SPOUSE_GAP) : CARD_W;
         const validChildren = (node.childrenIds || []).filter(function (cid) { return !!treeData.nodes[cid]; });
-        if (validChildren.length === 0) return { id: nodeId, width: unitW, unitW: unitW, hasSpouse: !!hasSpouse, children: [] };
+        if (validChildren.length === 0) return { id: nodeId, width: unitW, unitW: unitW, hasSpouse: hasSpouse, isLinkedSpouse: isLinkedSpouse, children: [] };
         const childLayouts = validChildren.map(measureSubtree);
         const totalChildrenW = childLayouts.reduce(function (acc, c) { return acc + c.width; }, 0) + SIBLING_GAP * (childLayouts.length - 1);
-        return { id: nodeId, width: Math.max(unitW, totalChildrenW), unitW: unitW, hasSpouse: !!hasSpouse, children: childLayouts, totalChildrenW: totalChildrenW };
+        return { id: nodeId, width: Math.max(unitW, totalChildrenW), unitW: unitW, hasSpouse: hasSpouse, isLinkedSpouse: isLinkedSpouse, children: childLayouts, totalChildrenW: totalChildrenW };
       }
 
       function renderTreeSvg() {
@@ -1280,15 +1283,48 @@
           return g;
         }
 
+        function drawLinkedSpouseCard(partner, link, x, y) {
+          const isMatch = matchesSearch(partner);
+          const parent = partner.parentId ? treeData.nodes[partner.parentId] : null;
+          const parentLabel = parent ? ("of " + parent.name) : "Linked Branch";
+          const shortParent = parentLabel.length > 20 ? parentLabel.slice(0, 19) + "…" : parentLabel;
+          const nameLines = wrapNameLines(partner.name, 13);
+          const eyebrow = (link.code + " · SPOUSE").toUpperCase();
+
+          let g = '<g class="node-card' + (isMatch ? " highlighted" : "") + '" data-id="' + partner.id + '">';
+          g += '<rect class="card-bg" x="' + x + '" y="' + y + '" width="' + CARD_W + '" height="' + CARD_H + '" rx="8" fill="' + link.bg + '" stroke="' + link.color + '" stroke-width="1.7" stroke-dasharray="4,2.5"/>';
+          g += '<text x="' + (x + CARD_W / 2) + '" y="' + (y + 15) + '" text-anchor="middle" font-size="8.2" font-weight="700" fill="' + link.color + '" letter-spacing="0.4">' + escapeHtml(eyebrow) + '</text>';
+          if (nameLines.length === 1) {
+            g += '<text x="' + (x + CARD_W / 2) + '" y="' + (y + 36) + '" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" font-weight="700" fill="#1f3a32">' + escapeHtml(nameLines[0]) + '</text>';
+          } else {
+            g += '<text x="' + (x + CARD_W / 2) + '" y="' + (y + 31) + '" text-anchor="middle" font-family="Georgia, serif" font-size="11.5" font-weight="700" fill="#1f3a32">' + escapeHtml(nameLines[0]) + '</text>';
+            g += '<text x="' + (x + CARD_W / 2) + '" y="' + (y + 44) + '" text-anchor="middle" font-family="Georgia, serif" font-size="11.5" font-weight="700" fill="#1f3a32">' + escapeHtml(nameLines[1]) + '</text>';
+          }
+          g += '<text x="' + (x + CARD_W / 2) + '" y="' + (y + 58) + '" text-anchor="middle" font-size="8.5" font-weight="600" fill="' + link.color + '">' + escapeHtml(shortParent) + '</text>';
+          g += '</g>';
+          return g;
+        }
+
         function traverse(item, isRoot) {
           const person = treeData.nodes[item.id];
           if (!person) return;
           if (item.hasSpouse) {
-            const spouse = treeData.nodes[person.spouseId];
             const midY = item.y + CARD_H / 2;
-            linesSvg.push('<line x1="' + (item.primaryX + CARD_W) + '" y1="' + midY + '" x2="' + item.spouseX + '" y2="' + midY + '" stroke="#b08948" stroke-width="2.1"/>');
-            linesSvg.push('<circle cx="' + item.stemX + '" cy="' + midY + '" r="3.5" fill="#faf7f2" stroke="#b08948" stroke-width="1.6"/>');
-            nodesSvg.push(drawCard(spouse, item.spouseX, item.y, false, true));
+            if (item.isLinkedSpouse) {
+              const linkInfo = getCrossLinkFor(item.id);
+              if (linkInfo && treeData.nodes[linkInfo.partnerId]) {
+                const partner = treeData.nodes[linkInfo.partnerId];
+                const col = linkInfo.link.color;
+                linesSvg.push('<line x1="' + (item.primaryX + CARD_W) + '" y1="' + midY + '" x2="' + item.spouseX + '" y2="' + midY + '" stroke="' + col + '" stroke-width="2" stroke-dasharray="4,2.5"/>');
+                linesSvg.push('<circle cx="' + item.stemX + '" cy="' + midY + '" r="3.5" fill="#faf7f2" stroke="' + col + '" stroke-width="1.6"/>');
+                nodesSvg.push(drawLinkedSpouseCard(partner, linkInfo.link, item.spouseX, item.y));
+              }
+            } else {
+              const spouse = treeData.nodes[person.spouseId];
+              linesSvg.push('<line x1="' + (item.primaryX + CARD_W) + '" y1="' + midY + '" x2="' + item.spouseX + '" y2="' + midY + '" stroke="#b08948" stroke-width="2.1"/>');
+              linesSvg.push('<circle cx="' + item.stemX + '" cy="' + midY + '" r="3.5" fill="#faf7f2" stroke="#b08948" stroke-width="1.6"/>');
+              nodesSvg.push(drawCard(spouse, item.spouseX, item.y, false, true));
+            }
           }
           nodesSvg.push(drawCard(person, item.primaryX, item.y, isRoot, false));
 
