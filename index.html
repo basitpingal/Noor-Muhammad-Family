@@ -258,9 +258,46 @@
       max-height: 76vh;
       position: relative;
       padding: 18px;
+      cursor: grab;
+      touch-action: pan-x pan-y;
+      user-select: none;
     }
-    .tree-stage { transform-origin: top left; display: inline-block; }
-    .tree-svg-container { display: flex; justify-content: center; min-width: max-content; padding-bottom: 16px; }
+    .tree-viewport.dragging { cursor: grabbing; }
+    .tree-stage { display: inline-block; min-width: max-content; }
+    .tree-svg-container { display: block; padding-bottom: 12px; }
+    .floating-zoom {
+      position: sticky;
+      top: 0;
+      left: 0;
+      z-index: 15;
+      display: flex;
+      justify-content: flex-end;
+      pointer-events: none;
+      margin-bottom: -40px;
+    }
+    .floating-zoom-inner {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+    }
+    .floating-zoom-inner .btn {
+      padding: 4px 9px;
+      font-size: 12px;
+      border-radius: 999px;
+      min-width: 28px;
+    }
+    .zoom-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-left: 6px;
+    }
 
     .node-card { cursor: pointer; }
     .node-card rect.card-bg { transition: stroke-width 0.15s ease; }
@@ -527,6 +564,15 @@
   <main class="main-area">
     <div class="tree-view-wrap" id="treeViewWrap">
       <div class="tree-viewport" id="treeViewport">
+        <div class="floating-zoom">
+          <div class="floating-zoom-inner">
+            <button type="button" class="btn" id="btnFloatOut" title="Zoom out">&minus;</button>
+            <span id="floatZoomLabel" style="min-width:42px;text-align:center;font-size:12px;font-weight:700;color:var(--primary);">100%</span>
+            <button type="button" class="btn" id="btnFloatIn" title="Zoom in">+</button>
+            <button type="button" class="btn" id="btnFloat100" title="Zoom to readable 100%">100%</button>
+            <button type="button" class="btn btn-accent" id="btnFloatFit" title="Fit whole tree">Fit</button>
+          </div>
+        </div>
         <div class="tree-stage" id="treeStage">
           <div class="tree-svg-container" id="treeSvgContainer"></div>
         </div>
@@ -537,6 +583,7 @@
           <span class="legend-item"><span class="swatch swatch-direct"></span>Direct lineage</span>
           <span class="legend-item"><span class="swatch swatch-spouse"></span>Spouse</span>
           <span class="legend-item"><span class="swatch swatch-placeholder"></span>Placeholder</span>
+          <span class="zoom-hint">Scroll/pinch to zoom &middot; Drag to pan</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <button type="button" class="btn" id="btnToggleLinks">Marriage Lines: On</button>
@@ -566,7 +613,10 @@
 
       <div class="linked-spouse-banner" id="linkedSpouseBanner">
         <span id="linkedSpouseText"></span>
-        <button type="button" class="btn" id="btnJumpLinkedSpouse" style="padding:4px 10px;font-size:12px;">View</button>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="btn" id="btnJumpLinkedSpouse" style="padding:4px 10px;font-size:12px;">View</button>
+          <button type="button" class="btn btn-danger" id="btnUnlinkSpouse" style="padding:4px 10px;font-size:12px;">Unlink</button>
+        </div>
       </div>
 
       <form id="editPersonForm">
@@ -611,6 +661,7 @@
         <p class="modal-section-title">Add Family Connections</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button type="button" class="btn btn-accent" id="btnToggleAddSpouse">+ Add Spouse</button>
+          <button type="button" class="btn" id="btnToggleLinkExisting" style="border-color:#2f6f68;color:#2f6f68;font-weight:600;">&#8644; Link Existing Spouse</button>
           <button type="button" class="btn btn-primary" id="btnToggleAddChild">+ Add Child</button>
         </div>
 
@@ -653,6 +704,18 @@
           <div style="display:flex;gap:8px;justify-content:flex-end;">
             <button type="button" class="btn" id="btnCancelChild">Cancel</button>
             <button type="button" class="btn btn-primary" id="btnSaveChild">Add Child</button>
+          </div>
+        </div>
+
+        <div class="quick-add-box" id="linkExistingBox">
+          <div class="field">
+            <label for="linkExistingSelect">Select Existing Family Member (Cross-Branch Marriage)</label>
+            <select id="linkExistingSelect" style="width:100%;padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;background:#fff;color:var(--text);"></select>
+          </div>
+          <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">Creates a color-coded marriage line and badge connecting both people without duplicating either card.</p>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn" id="btnCancelLinkExisting">Cancel</button>
+            <button type="button" class="btn btn-primary" id="btnSaveLinkExisting">Link Marriage</button>
           </div>
         </div>
       </div>
@@ -1276,9 +1339,10 @@
           linesSvg.join("") +
           nodesSvg.join("") +
           '</svg>';
+        applyZoom();
 
         container.querySelectorAll(".node-card").forEach(function (el) {
-          el.addEventListener("click", function () { openPersonModal(el.getAttribute("data-id"), null); });
+          el.addEventListener("click", function () { if (!dragMoved) openPersonModal(el.getAttribute("data-id"), null); });
         });
       }
 
@@ -1325,7 +1389,7 @@
         if (!html) html = '<p style="color:var(--muted);text-align:center;padding:24px;">No family members match &ldquo;' + escapeHtml(searchTerm) + '&rdquo;.</p>';
         dir.innerHTML = html;
         dir.querySelectorAll(".dir-card").forEach(function (el) {
-          el.addEventListener("click", function () { openPersonModal(el.getAttribute("data-id"), null); });
+          el.addEventListener("click", function () { if (!dragMoved) openPersonModal(el.getAttribute("data-id"), null); });
         });
       }
 
@@ -1333,9 +1397,45 @@
       const modalBackdrop = document.getElementById("personModalBackdrop");
       const addSpouseBox = document.getElementById("addSpouseBox");
       const addChildBox = document.getElementById("addChildBox");
+      const linkExistingBox = document.getElementById("linkExistingBox");
+      const linkExistingSelect = document.getElementById("linkExistingSelect");
       const deleteConfirmStrip = document.getElementById("deleteConfirmStrip");
       const linkedBanner = document.getElementById("linkedSpouseBanner");
       let currentLinkedPartnerId = null;
+      let currentLinkId = null;
+
+      const LINK_PALETTE = [
+        { color: "#9c4a3c", bg: "#f8ece9" },
+        { color: "#3e6b48", bg: "#eaf2ec" },
+        { color: "#5e4b8b", bg: "#f0edf6" },
+        { color: "#b06d2c", bg: "#f7efe6" },
+        { color: "#2d6a87", bg: "#e8f1f5" },
+        { color: "#8a4b6a", bg: "#f5ebf0" },
+        { color: "#5c6e32", bg: "#eff2e6" }
+      ];
+
+      function populateLinkExistingOptions(forPersonId) {
+        const candidates = Object.values(treeData.nodes).filter(function (n) {
+          if (!n || n.id === forPersonId || n.id === treeData.rootId) return false;
+          if (n.isSpouse) return false;
+          if (getCrossLinkFor(n.id)) return false;
+          if (n.spouseId && treeData.nodes[n.spouseId]) return false;
+          return true;
+        }).sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+        if (candidates.length === 0) {
+          linkExistingSelect.innerHTML = '<option value="">No unlinked members available</option>';
+          return;
+        }
+        let html = '<option value="">-- Choose a family member --</option>';
+        candidates.forEach(function (n) {
+          const parent = n.parentId && treeData.nodes[n.parentId] ? treeData.nodes[n.parentId].name : "";
+          const label = parent ? (n.name + " (child of " + parent + ")") : n.name;
+          html += '<option value="' + escapeHtml(n.id) + '">' + escapeHtml(label) + '</option>';
+        });
+        linkExistingSelect.innerHTML = html;
+      }
 
       function openPersonModal(personId, openAction) {
         const person = treeData.nodes[personId];
@@ -1353,6 +1453,7 @@
         if (linkInfo) {
           const partner = treeData.nodes[linkInfo.partnerId];
           currentLinkedPartnerId = linkInfo.partnerId;
+          currentLinkId = linkInfo.link.id;
           linkedBanner.style.background = linkInfo.link.bg;
           linkedBanner.style.border = "1.5px solid " + linkInfo.link.color;
           linkedBanner.style.color = linkInfo.link.color;
@@ -1360,17 +1461,21 @@
           linkedBanner.classList.add("open");
         } else {
           currentLinkedPartnerId = null;
+          currentLinkId = null;
           linkedBanner.classList.remove("open");
         }
 
         addSpouseBox.classList.remove("open");
         addChildBox.classList.remove("open");
+        linkExistingBox.classList.remove("open");
         deleteConfirmStrip.classList.remove("open");
 
         const anchorId = getDirectAnchor(personId);
         const anchor = treeData.nodes[anchorId];
         const canAddSpouse = anchor && !anchor.spouseId && !linkInfo;
+        const canLinkExisting = !person.isSpouse && personId !== treeData.rootId && !person.spouseId && !linkInfo;
         document.getElementById("btnToggleAddSpouse").style.display = canAddSpouse ? "inline-flex" : "none";
+        document.getElementById("btnToggleLinkExisting").style.display = canLinkExisting ? "inline-flex" : "none";
         document.getElementById("btnAskDelete").style.display = (personId === treeData.rootId) ? "none" : "inline-flex";
 
         modalBackdrop.classList.add("open");
@@ -1382,6 +1487,11 @@
 
       document.getElementById("btnJumpLinkedSpouse").addEventListener("click", function () {
         if (currentLinkedPartnerId) openPersonModal(currentLinkedPartnerId, null);
+      });
+      document.getElementById("btnUnlinkSpouse").addEventListener("click", function () {
+        if (!currentLinkId) return;
+        treeData.crossLinks = (treeData.crossLinks || []).filter(function (l) { return l.id !== currentLinkId; });
+        saveState(); renderAll(); closePersonModal(); showToast("Removed marriage link");
       });
       function closePersonModal() { modalBackdrop.classList.remove("open"); selectedPersonId = null; }
       document.getElementById("btnCloseModal").addEventListener("click", closePersonModal);
@@ -1398,6 +1508,13 @@
         p.years = document.getElementById("inputYears").value.trim();
         p.location = document.getElementById("inputLocation").value.trim();
         p.notes = document.getElementById("inputNotes").value.trim();
+        if (Array.isArray(treeData.crossLinks)) {
+          treeData.crossLinks.forEach(function (l) {
+            if ((l.a === p.id || l.b === p.id) && treeData.nodes[l.a] && treeData.nodes[l.b]) {
+              l.label = treeData.nodes[l.a].name.split(" ")[0] + " & " + treeData.nodes[l.b].name.split(" ")[0];
+            }
+          });
+        }
         saveState();
         renderAll();
         closePersonModal();
@@ -1406,8 +1523,56 @@
 
       document.getElementById("btnToggleAddSpouse").addEventListener("click", function () {
         addChildBox.classList.remove("open");
+        linkExistingBox.classList.remove("open");
         addSpouseBox.classList.toggle("open");
         if (addSpouseBox.classList.contains("open")) document.getElementById("spouseNameInput").focus();
+      });
+
+      document.getElementById("btnToggleLinkExisting").addEventListener("click", function () {
+        addSpouseBox.classList.remove("open");
+        addChildBox.classList.remove("open");
+        if (!linkExistingBox.classList.contains("open")) {
+          populateLinkExistingOptions(selectedPersonId);
+        }
+        linkExistingBox.classList.toggle("open");
+        if (linkExistingBox.classList.contains("open")) linkExistingSelect.focus();
+      });
+      document.getElementById("btnCancelLinkExisting").addEventListener("click", function () {
+        linkExistingBox.classList.remove("open");
+      });
+      document.getElementById("btnSaveLinkExisting").addEventListener("click", function () {
+        if (!selectedPersonId) return;
+        const targetId = linkExistingSelect.value;
+        if (!targetId || targetId === selectedPersonId) return;
+        const personA = treeData.nodes[selectedPersonId];
+        const personB = treeData.nodes[targetId];
+        if (!personA || !personB) return;
+        if (getCrossLinkFor(personA.id) || getCrossLinkFor(personB.id)) {
+          showToast("One of these members already has a marriage link");
+          return;
+        }
+        if (!Array.isArray(treeData.crossLinks)) treeData.crossLinks = [];
+        let maxNum = 0;
+        treeData.crossLinks.forEach(function (l) {
+          const m = String(l.code || "").match(/^M(\d+)$/i);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        });
+        const nextNum = maxNum + 1;
+        const pal = LINK_PALETTE[(nextNum - 1) % LINK_PALETTE.length];
+        const newLink = {
+          id: makeId("m"),
+          a: personA.id,
+          b: personB.id,
+          code: "M" + nextNum,
+          color: pal.color,
+          bg: pal.bg,
+          label: personA.name.split(" ")[0] + " & " + personB.name.split(" ")[0]
+        };
+        treeData.crossLinks.push(newLink);
+        saveState();
+        renderAll();
+        closePersonModal();
+        showToast("Linked " + newLink.label + " (" + newLink.code + ")");
       });
       document.getElementById("btnCancelSpouse").addEventListener("click", function () { addSpouseBox.classList.remove("open"); });
       document.getElementById("btnSaveSpouse").addEventListener("click", function () {
@@ -1429,6 +1594,7 @@
 
       document.getElementById("btnToggleAddChild").addEventListener("click", function () {
         addSpouseBox.classList.remove("open");
+        linkExistingBox.classList.remove("open");
         addChildBox.classList.toggle("open");
         if (addChildBox.classList.contains("open")) document.getElementById("childNameInput").focus();
       });
@@ -1485,23 +1651,126 @@
         saveState(); renderAll(); closePersonModal(); showToast("Removed " + deletedName);
       });
 
-      // ================= ZOOM / VIEW / SEARCH / IO =================
-      function applyZoom() {
-        document.getElementById("treeStage").style.transform = "scale(" + zoom.toFixed(2) + ")";
-        document.getElementById("zoomLabel").textContent = Math.round(zoom * 100) + "%";
+      // ================= ZOOM / PAN / PINCH / VIEW / SEARCH / IO =================
+      let dragMoved = false;
+
+      function applyZoom(centerRatioX, centerRatioY) {
+        const viewport = document.getElementById("treeViewport");
+        const svg = document.querySelector("#treeSvgContainer svg");
+        if (!svg) return;
+        const baseW = parseFloat(svg.getAttribute("width")) || 800;
+        const baseH = parseFloat(svg.getAttribute("height")) || 400;
+        const newW = Math.round(baseW * zoom);
+        const newH = Math.round(baseH * zoom);
+        svg.style.width = newW + "px";
+        svg.style.height = newH + "px";
+        const pct = Math.round(zoom * 100) + "%";
+        document.getElementById("zoomLabel").textContent = pct;
+        document.getElementById("floatZoomLabel").textContent = pct;
+        if (typeof centerRatioX === "number" && typeof centerRatioY === "number" && viewport) {
+          viewport.scrollLeft = Math.max(0, newW * centerRatioX - viewport.clientWidth / 2);
+          viewport.scrollTop = Math.max(0, newH * centerRatioY - viewport.clientHeight / 2);
+        }
       }
+
+      function stepZoom(delta) {
+        const viewport = document.getElementById("treeViewport");
+        const svg = document.querySelector("#treeSvgContainer svg");
+        let rx = 0.5, ry = 0.2;
+        if (viewport && svg) {
+          const curW = parseFloat(svg.style.width) || parseFloat(svg.getAttribute("width")) || 800;
+          const curH = parseFloat(svg.style.height) || parseFloat(svg.getAttribute("height")) || 400;
+          rx = (viewport.scrollLeft + viewport.clientWidth / 2) / Math.max(1, curW);
+          ry = (viewport.scrollTop + viewport.clientHeight / 2) / Math.max(1, curH);
+        }
+        zoom = Math.max(0.14, Math.min(2.2, +(zoom + delta).toFixed(2)));
+        applyZoom(rx, ry);
+      }
+
       function fitZoom() {
         const viewport = document.getElementById("treeViewport");
         const svg = document.querySelector("#treeSvgContainer svg");
         if (!viewport || !svg) return;
-        const availW = viewport.clientWidth - 36;
-        const svgW = parseFloat(svg.getAttribute("width")) || 800;
-        zoom = Math.max(0.14, Math.min(1.05, (availW - 8) / svgW));
+        const availW = viewport.clientWidth - 40;
+        const baseW = parseFloat(svg.getAttribute("width")) || 800;
+        zoom = Math.max(0.14, Math.min(1.05, availW / baseW));
         applyZoom();
+        viewport.scrollLeft = 0;
+        viewport.scrollTop = 0;
       }
-      document.getElementById("btnZoomIn").addEventListener("click", function () { zoom = Math.min(1.6, +(zoom + 0.1).toFixed(2)); applyZoom(); });
-      document.getElementById("btnZoomOut").addEventListener("click", function () { zoom = Math.max(0.14, +(zoom - 0.08).toFixed(2)); applyZoom(); });
+
+      function zoomToReadable() {
+        zoom = 1.0;
+        applyZoom(0.5, 0.08);
+      }
+
+      document.getElementById("btnZoomIn").addEventListener("click", function () { stepZoom(0.15); });
+      document.getElementById("btnZoomOut").addEventListener("click", function () { stepZoom(-0.15); });
       document.getElementById("btnZoomReset").addEventListener("click", fitZoom);
+      document.getElementById("btnFloatIn").addEventListener("click", function () { stepZoom(0.18); });
+      document.getElementById("btnFloatOut").addEventListener("click", function () { stepZoom(-0.18); });
+      document.getElementById("btnFloat100").addEventListener("click", zoomToReadable);
+      document.getElementById("btnFloatFit").addEventListener("click", fitZoom);
+
+      // Mouse wheel zoom + click-and-drag pan + mobile pinch-to-zoom
+      (function setupPanZoom() {
+        const vp = document.getElementById("treeViewport");
+        if (!vp) return;
+
+        vp.addEventListener("wheel", function (e) {
+          if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.1 : -0.1;
+            stepZoom(delta);
+          }
+        }, { passive: false });
+
+        let isDown = false, startX = 0, startY = 0, scrollL = 0, scrollT = 0;
+        vp.addEventListener("mousedown", function (e) {
+          if (e.target.closest(".floating-zoom-inner")) return;
+          isDown = true;
+          dragMoved = false;
+          vp.classList.add("dragging");
+          startX = e.clientX;
+          startY = e.clientY;
+          scrollL = vp.scrollLeft;
+          scrollT = vp.scrollTop;
+        });
+        window.addEventListener("mousemove", function (e) {
+          if (!isDown) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
+          vp.scrollLeft = scrollL - dx;
+          vp.scrollTop = scrollT - dy;
+        });
+        window.addEventListener("mouseup", function () {
+          if (!isDown) return;
+          isDown = false;
+          vp.classList.remove("dragging");
+          setTimeout(function () { dragMoved = false; }, 30);
+        });
+
+        let pinchStartDist = 0, pinchStartZoom = 1;
+        vp.addEventListener("touchstart", function (e) {
+          if (e.touches.length === 2) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            pinchStartDist = Math.hypot(dx, dy);
+            pinchStartZoom = zoom;
+          }
+        }, { passive: true });
+        vp.addEventListener("touchmove", function (e) {
+          if (e.touches.length === 2 && pinchStartDist > 0) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const dist = Math.hypot(dx, dy);
+            zoom = Math.max(0.14, Math.min(2.2, +(pinchStartZoom * (dist / pinchStartDist)).toFixed(2)));
+            applyZoom();
+          }
+        }, { passive: false });
+      })();
 
       const btnToggleLinks = document.getElementById("btnToggleLinks");
       btnToggleLinks.addEventListener("click", function () {
